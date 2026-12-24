@@ -12,7 +12,6 @@ import {
 import api from '../utils/api';
 import ProductCard from '../components/ui/ProductCard';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
-import toast from 'react-hot-toast';
 import { referenceImages } from '../utils/referenceImages';
 
 const slides = [
@@ -130,6 +129,7 @@ export default function HomePage() {
   const [bestsellers, setBestsellers] = useState([]);
   const [productTab, setProductTab] = useState('rating');
   const [loading, setLoading] = useState(true);
+  const [collectionError, setCollectionError] = useState('');
   const [email, setEmail] = useState('');
   const [subDone, setSubDone] = useState(false);
   const [submittingEmail, setSubmittingEmail] = useState(false);
@@ -142,26 +142,51 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, [nextSlide]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [f, b] = await Promise.all([
-          api.get('/products?sort=rating&limit=8'),
-          api.get('/products?bestseller=true&limit=8'),
-        ]);
-        setFeatured(f.data.products || []);
-        const ranked = f.data.products || [];
-        const bestSelling = b.data.products || [];
-        const bestIds = new Set(bestSelling.map((product) => product._id));
-        setBestsellers([...bestSelling, ...ranked.filter((product) => !bestIds.has(product._id))].slice(0, 8));
-      } catch {
-        /* graceful fallback when API is unavailable */
-      } finally {
-        setLoading(false);
+  const fetchProductSections = useCallback(async () => {
+    setLoading(true);
+    setCollectionError('');
+    try {
+      const getWithRetry = async (url) => {
+        let lastError;
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          try {
+            return await api.get(url);
+          } catch (error) {
+            lastError = error;
+            if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+          }
+        }
+        throw lastError;
+      };
+      const [ratingResult, bestsellerResult] = await Promise.allSettled([
+        getWithRetry('/products?sort=rating&limit=8'),
+        getWithRetry('/products?bestseller=true&sort=popularity&limit=8'),
+      ]);
+      const ranked = ratingResult.status === 'fulfilled' ? ratingResult.value.data.products || [] : [];
+      const bestSelling = bestsellerResult.status === 'fulfilled' ? bestsellerResult.value.data.products || [] : [];
+
+      setFeatured(ranked.length ? ranked : [...bestSelling].sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0)));
+      const bestIds = new Set(bestSelling.map((product) => product._id));
+      const reliableBestSelling = bestsellerResult.status === 'fulfilled'
+        ? [...bestSelling, ...ranked.filter((product) => !bestIds.has(product._id))].slice(0, 8)
+        : ranked.filter((product) => product.isBestSeller).slice(0, 8);
+      setBestsellers(reliableBestSelling);
+
+      if (ratingResult.status === 'rejected' || bestsellerResult.status === 'rejected') {
+        setCollectionError(ranked.length || bestSelling.length
+          ? 'One product collection could not load. Try again to refresh it.'
+          : 'Product collections could not load. Make sure the backend and MySQL are running, then try again.');
       }
-    };
-    fetchData();
+    } catch {
+      setFeatured([]);
+      setBestsellers([]);
+      setCollectionError('Product collections could not load. Make sure the backend and MySQL are running, then try again.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => { fetchProductSections(); }, [fetchProductSections]);
 
   const slide = slides[currentSlide];
   const visibleProducts = productTab === 'rating' ? featured : bestsellers;
@@ -188,8 +213,8 @@ export default function HomePage() {
                 await api.post('/newsletter', { email: email.trim() });
                 setSubDone(true);
                 setEmail('');
-              } catch (error) {
-                toast.error(error.response?.data?.message || 'Could not subscribe right now');
+              } catch {
+                // No popup toast shown.
               } finally {
                 setSubmittingEmail(false);
               }
@@ -507,6 +532,12 @@ export default function HomePage() {
           <LoadingSpinner />
         ) : visibleProducts.length > 0 ? (
           <>
+            {collectionError && (
+              <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '20px', color: '#6b7280', fontSize: '13px' }}>
+                <span>{collectionError}</span>
+                <button type="button" onClick={fetchProductSections} className="btn-outline">Retry</button>
+              </div>
+            )}
             <div className="reference-product-grid">
               {visibleProducts.slice(0, 8).map((p) => (
                 <ProductCard key={p._id} product={p} />
@@ -554,6 +585,7 @@ export default function HomePage() {
           </>
         ) : (
           <div
+            role={collectionError ? 'alert' : undefined}
             style={{
               textAlign: 'center',
               padding: '48px 24px',
@@ -562,11 +594,13 @@ export default function HomePage() {
             }}
           >
             <p style={{ fontSize: '15px', color: '#4b5563', marginBottom: '16px' }}>
-              Explore our full catalogue of indoor plants, succulents, and ceramic pots.
+              {collectionError || 'Explore our full catalogue of indoor plants, succulents, and ceramic pots.'}
             </p>
-            <Link to="/shop" className="btn-primary">
-              Browse the Shop
-            </Link>
+            {collectionError ? (
+              <button type="button" onClick={fetchProductSections} className="btn-outline">Retry loading products</button>
+            ) : (
+              <Link to="/shop" className="btn-primary">Browse the Shop</Link>
+            )}
           </div>
         )}
       </section>
@@ -736,7 +770,7 @@ export default function HomePage() {
 
       {newsletterSection}
 
-      {/* ===== COMMUNITY INSTAGRAM GALLERY ===== */}
+      {/* COMMUNITY INSTAGRAM GALLERY  */}
       <section className="home-instagram-community" aria-labelledby="home-instagram-title">
         <div className="home-instagram-heading">
           <h2 id="home-instagram-title">#bring<em>life</em>in</h2>
@@ -754,7 +788,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== STORE BENEFITS ===== */}
+      {/*  STORE BENEFITS  */}
       <section className="home-store-benefits" aria-label="Store benefits">
         <div className="home-store-benefits-grid">
           {storeBenefits.map(({ Icon, title, description }) => (

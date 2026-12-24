@@ -5,7 +5,6 @@ import { useProducts } from '../context/ProductContext';
 import ProductCard from '../components/ui/ProductCard';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import api from '../utils/api';
-import toast from 'react-hot-toast';
 
 const CATEGORIES = ['Indoor Plants', 'Outdoor Plants', 'Air Purifying', 'Succulents', 'Ceramic Pots', 'Plant Care', 'Accessories'];
 const SORT_OPTIONS = [
@@ -52,7 +51,6 @@ export default function ShopPage() {
     const min = localMin === '' ? null : Number(localMin);
     const max = localMax === '' ? null : Number(localMax);
     if ((min !== null && min < 0) || (max !== null && max < 0) || (min !== null && max !== null && min > max)) {
-      toast.error('Enter a valid price range');
       return;
     }
     setFilter({ minPrice: localMin, maxPrice: localMax });

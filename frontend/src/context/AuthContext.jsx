@@ -1,6 +1,5 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
 import api from '../utils/api';
-import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
 
@@ -34,12 +33,10 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await api.post('/auth/register', { name, email, password });
       dispatch({ type: 'AUTH_SUCCESS', payload: data });
-      toast.success(`Welcome, ${data.name}! 🌿`);
       return { success: true };
     } catch (err) {
       const msg = err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Registration failed';
       dispatch({ type: 'AUTH_FAIL', payload: msg });
-      toast.error(msg);
       return { success: false, error: msg };
     }
   };
@@ -49,19 +46,16 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await api.post('/auth/login', { email, password });
       dispatch({ type: 'AUTH_SUCCESS', payload: data });
-      toast.success(`Welcome back, ${data.name}! 🌿`);
       return { success: true, role: data.role };
     } catch (err) {
       const msg = err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Login failed';
       dispatch({ type: 'AUTH_FAIL', payload: msg });
-      toast.error(msg);
       return { success: false, error: msg };
     }
   };
 
   const logout = () => {
     dispatch({ type: 'LOGOUT' });
-    toast.success('Logged out successfully');
   };
 
   return (

@@ -26,8 +26,10 @@ The Express API uses MySQL 8 and stored procedures for its application data read
 
 5. In another terminal, start the Vite frontend from `../frontend` with `npm run dev`.
 
-## Razorpay test mode
+## Demo payments
 
-Create/sign in to your Razorpay account yourself, switch the Dashboard to **Test Mode**, and generate API keys under the test-mode settings. Put the `Key Id` in `RAZORPAY_KEY_ID` and the `Key Secret` in `RAZORPAY_KEY_SECRET` in `.env`. The server refuses to start checkout unless the key ID begins with `rzp_test_`. Never put the secret in frontend code or share it in chat. Standard Checkout creates the payment order on the server, verifies the callback signature, checks the payment and amount with Razorpay, and only then marks the MySQL order paid. Test payments do not move real money.
+Checkout includes a local payment simulator with UPI, Cards, Netbanking, Wallet and Pay Later options. Choose **Simulate successful payment** to create an order marked `Paid` with the selected demo method. A simulated failure leaves the cart unchanged. No real payment is made and no gateway keys are required.
+
+After updating the schema, run `npm run db:setup` from `backend` to install the updated order procedure, then restart the API with `npm run dev`.
 
 The API listens on `http://localhost:5000`; `GET /api/health` is the health endpoint. The schema setup is idempotent for tables and replaces the stored procedures when rerun. Existing MongoDB records are not automatically copied; export/import them separately if you need to preserve that data.

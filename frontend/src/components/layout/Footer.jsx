@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Mail, MessageCircle, Music2, X } from 'lucide-react';
 import api from '../../utils/api';
-import toast from 'react-hot-toast';
 
 const footerColumns = [
   {
@@ -53,8 +52,8 @@ export default function Footer() {
       await api.post('/newsletter', { email });
       setSubmitted(true);
       setEmail('');
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not subscribe right now');
+    } catch {
+      // No popup toast shown.
     } finally {
       setLoading(false);
     }

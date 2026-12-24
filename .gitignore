@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# Local MySQL development data
+backend/.local-mysql/
+
 # vercel
 .vercel
 

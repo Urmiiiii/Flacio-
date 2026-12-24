@@ -1,7 +1,10 @@
 const mysql = require('mysql2/promise');
 
+const mysqlHost = process.env.MYSQL_HOST || '127.0.0.1';
+const isLoopbackDatabase = ['localhost', '127.0.0.1', '::1'].includes(mysqlHost);
+
 const pool = mysql.createPool({
-  host: process.env.MYSQL_HOST || '127.0.0.1',
+  host: mysqlHost,
   port: Number(process.env.MYSQL_PORT || 3306),
   user: process.env.MYSQL_USER || 'root',
   password: process.env.MYSQL_PASSWORD || '',
@@ -12,6 +15,7 @@ const pool = mysql.createPool({
   decimalNumbers: true,
   supportBigNumbers: true,
   bigNumberStrings: false,
+  allowPublicKeyRetrieval: isLoopbackDatabase,
 });
 
 async function callProcedure(name, parameters = []) {

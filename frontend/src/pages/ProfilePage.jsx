@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import api from '../utils/api';
-import toast from 'react-hot-toast';
 import { formatPrice } from '../utils/helpers';
 
 const C = {
@@ -42,7 +41,7 @@ export default function ProfilePage() {
       setProfile(data);
       setInfoForm({ name: data.name, email: data.email, password: '' });
       if (data.shippingAddress) setAddrForm(data.shippingAddress);
-    } catch { toast.error('Failed to load profile'); }
+    } catch { /* ignore */ }
   }, []);
 
   useEffect(() => {
@@ -60,9 +59,8 @@ export default function ProfilePage() {
       const { data } = await api.put('/auth/profile', payload);
       dispatch({ type: 'UPDATE_USER', payload: { name: data.name, email: data.email, token: data.token } });
       setInfoForm(f => ({ ...f, password: '' }));
-      toast.success('Profile updated! ✅');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Update failed');
+    } catch {
+      // No popup toast shown.
     } finally { setLoading(false); }
   };
 
@@ -71,9 +69,8 @@ export default function ProfilePage() {
     setLoading(true);
     try {
       await api.put('/auth/profile', { shippingAddress: addrForm });
-      toast.success('Address saved! 📦');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save address');
+    } catch {
+      // No popup toast shown.
     } finally { setLoading(false); }
   };
 
@@ -212,9 +209,9 @@ export default function ProfilePage() {
               <h2 style={{ fontFamily: 'Playfair Display, serif', fontSize: '1.3rem', marginBottom: '20px' }}>Order history</h2>
               {orders.length ? <div style={{ display: 'grid', gap: 12 }}>
                 {orders.map((order) => <article key={order._id} style={{ border: `1px solid ${C.border}`, padding: 18, display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-                  <div><p style={{ fontSize: 12, color: C.gray }}>Order {order._id.slice(-8).toUpperCase()} · {new Date(order.createdAt).toLocaleDateString('en-IN')}</p>
+                  <div><p style={{ fontSize: 12, color: C.gray }}>Order #{String(order._id).padStart(6, '0')} · {new Date(order.createdAt).toLocaleDateString('en-IN')}</p>
                     <p style={{ marginTop: 7, fontWeight: 600 }}>{order.orderItems.map((item) => `${item.name} × ${item.quantity}`).join(', ')}</p>
-                    <p style={{ color: C.gray, fontSize: 12, marginTop: 6 }}>Payment: {order.paymentStatus}</p></div>
+                    <p style={{ color: C.gray, fontSize: 12, marginTop: 6 }}>Payment: {order.paymentStatus}{order.paymentMethod ? ` (${order.paymentMethod})` : ''}</p></div>
                   <div style={{ textAlign: 'right' }}><strong style={{ color: C.green }}>{formatPrice(order.totalPrice)}</strong><p style={{ color: C.gray, fontSize: 12, marginTop: 6 }}>{order.orderStatus}</p></div>
                 </article>)}
               </div> : <p style={{ color: C.gray }}>You haven’t placed an order yet. <button onClick={() => navigate('/shop')} style={{ color: C.green, textDecoration: 'underline' }}>Explore the shop</button></p>}

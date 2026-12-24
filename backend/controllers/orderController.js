@@ -30,7 +30,7 @@ function normalizeOrder(row) {
 
 const placeOrder = async (req, res, next) => {
   try {
-    const { orderItems, shippingAddress, phone } = req.body;
+    const { orderItems, shippingAddress, phone, paymentMethod } = req.body;
     if (!Array.isArray(orderItems) || orderItems.length === 0) return res.status(400).json({ message: 'No order items' });
     for (const item of orderItems) {
       if (!validId(item.product) || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1) {
@@ -40,7 +40,9 @@ const placeOrder = async (req, res, next) => {
     if (!shippingAddress?.street || !shippingAddress?.city || !shippingAddress?.state || !shippingAddress?.zipCode) {
       return res.status(400).json({ message: 'Complete your shipping address before placing the order' });
     }
-    const placed = firstRow(await callProcedure('sp_order_place', [req.user._id, JSON.stringify(orderItems), JSON.stringify(shippingAddress), phone || '']));
+    const demoMethods = ['Demo UPI', 'Demo Cards', 'Demo Netbanking', 'Demo Wallet', 'Demo Pay Later'];
+    const method = demoMethods.includes(paymentMethod) ? paymentMethod : 'Cash on delivery';
+    const placed = firstRow(await callProcedure('sp_order_place', [req.user._id, JSON.stringify(orderItems), JSON.stringify(shippingAddress), phone || '', method]));
     const order = normalizeOrder(firstRow(await callProcedure('sp_order_get', [Number(placed.orderId)])));
     res.status(201).json(order);
   } catch (error) { next(error); }

@@ -14,7 +14,6 @@ import api from '../../utils/api';
 import { useAuth } from '../../context/AuthContext';
 import { formatPrice } from '../../utils/helpers';
 import { getProductImages } from '../../utils/referenceImages';
-import toast from 'react-hot-toast';
 
 /* ── Palette & Shared Editorial Tokens ─────────────────────── */
 const G = '#224229';
@@ -141,11 +140,9 @@ function ProductsTab({ products, categories, onRefresh, onSavedBanner }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Please select a JPEG, PNG, or WebP image');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be 5 MB or smaller');
       return;
     }
     setSelectedFileName(file.name);
@@ -161,14 +158,12 @@ function ProductsTab({ products, categories, onRefresh, onSavedBanner }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.description.trim() || form.price === '' || form.stock === '') {
-      toast.error('Please fill Name, Description, Price, and Inventory');
       return;
     }
 
     const sellingPrice = Number(form.price);
     const compareAt = form.compareAtPrice !== '' ? Number(form.compareAtPrice) : null;
     if (sellingPrice < 0 || Number(form.stock) < 0 || (compareAt !== null && compareAt < 0)) {
-      toast.error('Price and inventory values must be non-negative');
       return;
     }
 
@@ -203,8 +198,8 @@ function ProductsTab({ products, categories, onRefresh, onSavedBanner }) {
       onSavedBanner('Changes saved.');
       resetForm();
       onRefresh();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not save product');
+    } catch {
+      // No popup toast shown.
     } finally {
       setSaving(false);
     }
@@ -213,7 +208,6 @@ function ProductsTab({ products, categories, onRefresh, onSavedBanner }) {
   const handleQuickStockSave = async (product) => {
     const nextStock = Number(stockEditVal);
     if (!Number.isFinite(nextStock) || nextStock < 0) {
-      toast.error('Enter a valid stock count');
       return;
     }
     try {
@@ -221,8 +215,8 @@ function ProductsTab({ products, categories, onRefresh, onSavedBanner }) {
       setStockEditId(null);
       onSavedBanner('Changes saved.');
       onRefresh();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not update stock');
+    } catch {
+      // No popup toast shown.
     }
   };
 
@@ -233,8 +227,8 @@ function ProductsTab({ products, categories, onRefresh, onSavedBanner }) {
       if (editing?._id === product._id) resetForm();
       onSavedBanner('Product deleted.');
       onRefresh();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Delete failed');
+    } catch {
+      // No popup toast shown.
     }
   };
 
@@ -611,8 +605,8 @@ function CategoriesTab({ categories, refresh, onSavedBanner }) {
       onSavedBanner('Changes saved.');
       reset();
       refresh();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not save category');
+    } catch {
+      // No popup toast shown.
     } finally {
       setSaving(false);
     }
@@ -630,8 +624,8 @@ function CategoriesTab({ categories, refresh, onSavedBanner }) {
       await api.delete(`/categories/${category._id}`);
       onSavedBanner('Category deleted.');
       refresh();
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Could not delete category');
+    } catch {
+      // No popup toast shown.
     }
   };
 
@@ -751,7 +745,7 @@ function BannersTab({ onSavedBanner }) {
       const { data } = await api.get('/banners?all=true');
       setBanners(data);
     } catch {
-      toast.error('Failed to load banners');
+      // No popup toast shown.
     } finally {
       setLoading(false);
     }
@@ -764,7 +758,6 @@ function BannersTab({ onSavedBanner }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title) {
-      toast.error('Title is required');
       return;
     }
     try {
@@ -777,8 +770,8 @@ function BannersTab({ onSavedBanner }) {
       onSavedBanner('Changes saved.');
       setForm(EMPTY_BANNER);
       fetchBanners();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed');
+    } catch {
+      // No popup toast shown.
     }
   };
 
@@ -795,7 +788,7 @@ function BannersTab({ onSavedBanner }) {
         onSavedBanner('Banner deleted.');
         fetchBanners();
       })
-      .catch(() => toast.error('Failed'));
+      .catch(() => {});
   };
 
   const toggleActive = async (b) => {
@@ -804,7 +797,7 @@ function BannersTab({ onSavedBanner }) {
       onSavedBanner('Changes saved.');
       fetchBanners();
     } catch {
-      toast.error('Could not update banner');
+      // No popup toast shown.
     }
   };
 
@@ -1003,7 +996,7 @@ function OrdersTab() {
       const { data } = await api.get('/orders');
       setOrders(data);
     } catch {
-      toast.error('Failed to load orders');
+      // No popup toast shown.
     } finally {
       setLoading(false);
     }
@@ -1017,9 +1010,8 @@ function OrdersTab() {
     try {
       await api.put(`/orders/${id}/status`, { [field]: value });
       setOrders((prev) => prev.map((o) => (o._id === id ? { ...o, [field]: value } : o)));
-      toast.success('Order updated');
     } catch {
-      toast.error('Failed to update');
+      // No popup toast shown.
     }
   };
 

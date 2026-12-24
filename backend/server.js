@@ -12,9 +12,9 @@ const orderRoutes = require('./routes/orders');
 const bannerRoutes = require('./routes/banners');
 const categoryRoutes = require('./routes/categories');
 const newsletterRoutes = require('./routes/newsletter');
-const paymentRoutes = require('./routes/payments');
 const { errorHandler } = require('./middleware/errorMiddleware');
 const { pool } = require('./config/database');
+const { ensureLocalMysql } = require('./utils/ensureLocalMysql');
 
 const app = express();
 
@@ -49,7 +49,6 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/newsletter', newsletterRoutes);
-app.use('/api/payments', paymentRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Flacio API running' }));
@@ -57,10 +56,11 @@ app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Flacio A
 // Error handler
 app.use(errorHandler);
 
-// Check MySQL and start the API only when the database is reachable.
-const PORT = process.env.PORT || 5000;
+// Ensure local MySQL is running, then check connection and start the API.
+const PORT = process.env.PORT || 5001;
 
-pool.query('SELECT 1')
+ensureLocalMysql()
+  .then(() => pool.query('SELECT 1'))
   .then(() => {
     console.log('✅ MySQL connected');
     app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));

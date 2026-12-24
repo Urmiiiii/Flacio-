@@ -1,6 +1,5 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
 import api from '../utils/api';
-import toast from 'react-hot-toast';
 import { useAuth } from './AuthContext';
 
 const WishlistContext = createContext();
@@ -60,14 +59,12 @@ export function WishlistProvider({ children }) {
     if (!user) {
       const exists = state.items.some((item) => item._id === product._id);
       dispatch({ type: 'SET_WISHLIST', payload: exists ? state.items.filter((item) => item._id !== product._id) : [...state.items, product] });
-      toast.success(exists ? 'Removed from wishlist' : 'Added to wishlist');
       return;
     }
     try {
       const { data } = await api.post(`/wishlist/${product._id}`);
       dispatch({ type: 'SET_WISHLIST', payload: data.wishlist });
-      toast.success(data.action === 'added' ? '❤️ Added to wishlist' : 'Removed from wishlist');
-    } catch (error) { toast.error(error.response?.data?.message || 'Failed to update wishlist'); }
+    } catch { /* ignore */ }
   };
 
   return (

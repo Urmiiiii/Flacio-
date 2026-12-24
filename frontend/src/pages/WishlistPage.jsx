@@ -4,7 +4,6 @@ import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../utils/helpers';
 import { getProductImages } from '../utils/referenceImages';
-import toast from 'react-hot-toast';
 
 export default function WishlistPage() {
   const { items, toggleWishlist } = useWishlist();
@@ -13,7 +12,6 @@ export default function WishlistPage() {
   const handleAddAllToCart = () => {
     if (items.length === 0) return;
     items.forEach(p => addToCart(p, 1));
-    toast.success(`${items.length} items added to cart! 🛒`);
   };
 
   if (items.length === 0) return (

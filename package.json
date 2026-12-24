@@ -1,11 +1,13 @@
 {
   "name": "flacio-root",
   "version": "1.0.0",
-  "description": "Flacio Plant Store - MERN Stack",
+  "description": "Flacio Plant Store with React, Express and MySQL",
   "scripts": {
     "dev:backend": "cd backend && npm run dev",
+    "dev:local": "cd backend && npm run dev:local",
     "dev:frontend": "cd frontend && npm run dev",
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "db:setup": "cd backend && npm run db:setup",
     "seed": "cd backend && npm run seed"
   }
 }

@@ -322,7 +322,9 @@ CREATE PROCEDURE sp_products_list(
 )
 BEGIN
   DECLARE v_offset INT UNSIGNED DEFAULT 0;
-  SET v_offset=(GREATEST(COALESCE(p_page,1),1)-1)*LEAST(GREATEST(COALESCE(p_limit,12),1),200);
+  DECLARE v_limit INT UNSIGNED DEFAULT 12;
+  SET v_limit=LEAST(GREATEST(COALESCE(p_limit,12),1),200);
+  SET v_offset=(GREATEST(COALESCE(p_page,1),1)-1)*v_limit;
   SELECT p.id AS _id,p.name,p.slug,p.description,p.short_description AS shortDescription,
          p.price,p.discount_price AS discountPrice,c.name AS category,
          COALESCE((SELECT JSON_ARRAYAGG(pi.image_url) FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order),JSON_ARRAY()) AS images,
@@ -344,7 +346,7 @@ BEGIN
     CASE WHEN p_sort='popularity' THEN p.num_reviews END DESC,
     CASE WHEN p_sort='popularity' THEN p.rating END DESC,
     p.created_at DESC
-  LIMIT LEAST(GREATEST(COALESCE(p_limit,12),1),200) OFFSET v_offset;
+  LIMIT v_limit OFFSET v_offset;
   SELECT COUNT(*) AS total FROM products p JOIN categories c ON c.id=p.category_id
   WHERE (p_keyword IS NULL OR p_keyword='' OR p.name LIKE CONCAT('%',p_keyword,'%') OR p.description LIKE CONCAT('%',p_keyword,'%') OR c.name LIKE CONCAT('%',p_keyword,'%'))
     AND (p_category IS NULL OR p_category='' OR c.name=p_category)
@@ -503,7 +505,7 @@ BEGIN
   ELSE INSERT INTO wishlist_items(user_id,product_id) VALUES(p_user_id,p_product_id); SELECT 'added' AS action; END IF;
 END$$
 
-CREATE PROCEDURE sp_order_place(IN p_user_id INT UNSIGNED,IN p_items JSON,IN p_address JSON,IN p_phone VARCHAR(40))
+CREATE PROCEDURE sp_order_place(IN p_user_id INT UNSIGNED,IN p_items JSON,IN p_address JSON,IN p_phone VARCHAR(40),IN p_payment_method VARCHAR(80))
 BEGIN
   DECLARE v_i INT DEFAULT 0;
   DECLARE v_count INT DEFAULT 0;
@@ -540,7 +542,9 @@ BEGIN
   VALUES(p_user_id,JSON_UNQUOTE(JSON_EXTRACT(p_address,'$.street')),JSON_UNQUOTE(JSON_EXTRACT(p_address,'$.city')),
     JSON_UNQUOTE(JSON_EXTRACT(p_address,'$.state')),JSON_UNQUOTE(JSON_EXTRACT(p_address,'$.zipCode')),
     COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p_address,'$.country')),''),'India'),COALESCE(p_phone,''),
-    'Cash on delivery','Pending','Pending',v_subtotal,v_shipping,v_subtotal+v_shipping);
+    IF(p_payment_method IN ('Demo UPI','Demo Cards','Demo Netbanking','Demo Wallet','Demo Pay Later'),p_payment_method,'Cash on delivery'),
+    IF(p_payment_method IN ('Demo UPI','Demo Cards','Demo Netbanking','Demo Wallet','Demo Pay Later'),'Paid','Pending'),
+    IF(p_payment_method IN ('Demo UPI','Demo Cards','Demo Netbanking','Demo Wallet','Demo Pay Later'),'Processing','Pending'),v_subtotal,v_shipping,v_subtotal+v_shipping);
   SET v_order_id=LAST_INSERT_ID();
   SET v_i=0;
   WHILE v_i<v_count DO

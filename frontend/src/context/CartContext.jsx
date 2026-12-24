@@ -1,6 +1,5 @@
 import { createContext, useContext, useReducer, useEffect } from 'react';
 import api from '../utils/api';
-import toast from 'react-hot-toast';
 import { useAuth } from './AuthContext';
 
 const CartContext = createContext();
@@ -68,16 +67,14 @@ export function CartProvider({ children }) {
 
   const addToCart = async (product, quantity = 1) => {
     if (!product || product.stock <= 0) {
-      toast.error('This plant is currently out of stock');
       return;
     }
     if (user) {
       try {
         const { data } = await api.post('/cart', { productId: product._id, quantity });
         dispatch({ type: 'SET_CART', payload: data });
-        toast.success('Added to cart! 🛒');
-      } catch (err) {
-        toast.error(err.response?.data?.message || 'Failed to add to cart');
+      } catch {
+        // No popup toast shown.
       }
     } else {
       const existing = state.items.find((i) => (i.product?._id || i._id) === product._id);
@@ -90,7 +87,6 @@ export function CartProvider({ children }) {
         newCart = [...state.items, { product, quantity: Math.min(quantity, product.stock), _id: product._id }];
       }
       dispatch({ type: 'SET_CART', payload: newCart });
-      toast.success('Added to cart! 🛒');
     }
   };
 
@@ -99,7 +95,7 @@ export function CartProvider({ children }) {
       try {
         const { data } = await api.put(`/cart/${productId}`, { quantity });
         dispatch({ type: 'SET_CART', payload: data });
-      } catch (err) { toast.error(err.response?.data?.message || 'Failed to update cart'); }
+      } catch { /* ignore */ }
     } else {
       if (quantity <= 0) {
         dispatch({ type: 'SET_CART', payload: state.items.filter((i) => (i.product?._id || i._id) !== productId) });
@@ -118,11 +114,9 @@ export function CartProvider({ children }) {
       try {
         const { data } = await api.delete(`/cart/${productId}`);
         dispatch({ type: 'SET_CART', payload: data });
-        toast.success('Removed from cart');
-      } catch (err) { toast.error(err.response?.data?.message || 'Failed to remove item'); }
+      } catch { /* ignore */ }
     } else {
       dispatch({ type: 'SET_CART', payload: state.items.filter((i) => (i.product?._id || i._id) !== productId) });
-      toast.success('Removed from cart');
     }
   };
 

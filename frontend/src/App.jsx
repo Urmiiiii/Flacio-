@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { ProductProvider } from './context/ProductContext';
 import { CartProvider } from './context/CartContext';
@@ -27,14 +26,6 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#faf8f4' }}>
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 3000,
-          style: { fontSize: '0.875rem', borderRadius: '4px' },
-          success: { iconTheme: { primary: '#224229', secondary: '#fff' } },
-        }}
-      />
       {!isAdminRoute && <Navbar />}
       <main className="flex-1">
         <Routes>

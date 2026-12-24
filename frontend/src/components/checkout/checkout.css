@@ -1,0 +1,71 @@
+.flacio-checkout {
+  background: #f2efea;
+  min-height: 75vh;
+  padding: 26px 24px 64px;
+  color: #30362f;
+}
+
+.flacio-checkout-inner { max-width: 1020px; margin: 0 auto; }
+.flacio-checkout-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #25452e;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  margin-bottom: 24px;
+}
+.flacio-checkout-header a { display: inline-flex; color: inherit; margin-right: 6px; }
+.flacio-checkout-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(245px, .8fr);
+  align-items: start;
+  gap: 22px;
+}
+.flacio-checkout-card { background: #faf9f7; border: 1px solid #e4e0d9; padding: 24px; }
+.flacio-checkout-card h1, .flacio-checkout-card h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 20px;
+  color: #272d27;
+}
+.flacio-checkout-card h1 { font-size: 27px; }
+.flacio-checkout-card h2 { font-size: 23px; }
+.flacio-checkout-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 18px; }
+.flacio-checkout-fields label { display: grid; gap: 6px; color: #515851; font-size: 12px; }
+.flacio-checkout-fields .flacio-field-wide { grid-column: 1 / -1; }
+.flacio-checkout-fields input {
+  width: 100%;
+  min-width: 0;
+  height: 39px;
+  padding: 8px 11px;
+  border: 1px solid #deded8;
+  background: #fff;
+  color: #30362f;
+  font: inherit;
+}
+.flacio-checkout-fields input:focus { outline: 2px solid #75917a; outline-offset: 1px; }
+.flacio-payment-methods { border: 1px solid #deded8; margin: 22px 0 16px; padding: 12px; display: grid; gap: 9px; }
+.flacio-payment-methods legend { padding: 0 5px; font-size: 12px; color: #515851; }
+.flacio-payment-methods label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.flacio-pay-button { width: 100%; min-height: 44px; border: 0; background: #25452e; color: white; font-size: 15px; cursor: pointer; }
+.flacio-pay-button:disabled { opacity: .65; cursor: wait; }
+.flacio-summary-item { display: flex; align-items: center; gap: 10px; padding: 0 0 15px; font-size: 13px; }
+.flacio-summary-image { width: 48px; height: 48px; flex: 0 0 48px; background: #e8e9e1; }
+.flacio-summary-image img { width: 100%; height: 100%; object-fit: cover; }
+.flacio-summary-name { display: grid; gap: 3px; flex: 1; }
+.flacio-summary-name span, .flacio-summary-shipping { color: #6e756d; }
+.flacio-summary-total, .flacio-summary-shipping { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.flacio-summary-total { border-top: 1px solid #e0ddd6; padding-top: 14px; margin-top: 8px; }
+.flacio-summary-shipping { padding: 12px 0 4px; }
+
+@media (max-width: 720px) {
+  .flacio-checkout { padding: 18px 14px 42px; }
+  .flacio-checkout-columns { grid-template-columns: 1fr; gap: 14px; }
+  .flacio-checkout-card { padding: 18px; }
+  .flacio-checkout-header { margin-bottom: 16px; }
+}
+@media (max-width: 420px) {
+  .flacio-checkout-fields { grid-template-columns: 1fr; }
+}

@@ -1,141 +1,117 @@
-# 🌿 Flacio – Plants & Gardening E-Commerce Store
+# Flacio
 
-A full-stack e-commerce application inspired by the **Flacio Shopify theme** with a clean, botanical design.
+Flacio is a plant shop website with a React storefront, an Express API, and a MySQL database. Customers can browse plants, manage a cart or wishlist, and place orders. The checkout also includes a demo payment window for trying the payment flow. Demo payments do not charge money.
 
-## Tech Stack
+## What the project uses
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React (Vite) + Tailwind CSS v4 + React Router DOM |
-| State | React Context API (Auth, Cart, Wishlist, Products) |
-| Backend | Node.js + Express.js |
-| Database | MySQL 8 + stored procedures |
-| Auth | JWT + bcryptjs |
+- React, Vite, Tailwind CSS, and React Router for the storefront
+- Node.js and Express for the API
+- MySQL 8 stored procedures for database operations
+- JWT and bcryptjs for sign-in and password handling
 
-## Project Structure
+## Folder layout
 
-```
-Flacio/
-├── backend/           # Express API
-│   ├── controllers/   # Route controllers
-│   ├── middleware/    # Auth & error middleware
-│   ├── sql/           # MySQL schema and stored procedures
-│   ├── scripts/       # Database setup helpers
-│   ├── routes/        # API routes
-│   ├── seed.js        # Database seeder
-│   ├── server.js      # Entry point
-│   └── .env           # Environment variables
-├── frontend/          # React app
-│   ├── src/
-│   │   ├── context/   # Auth, Cart, Wishlist, Product contexts
-│   │   ├── components/
-│   │   │   ├── layout/  # Navbar, Footer, CartDrawer
-│   │   │   └── ui/      # ProductCard, StarRating, etc.
-│   │   ├── pages/     # All page components
-│   │   │   └── admin/ # Admin dashboard
-│   │   └── utils/     # API client, helpers
-│   └── index.html
-└── package.json       # Root scripts
+```text
+flacio/
+├── backend/             API, database schema, and seed script
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── routes/
+│   ├── scripts/
+│   ├── sql/
+│   ├── utils/
+│   ├── server.js
+│   └── seed.js
+├── frontend/            React storefront
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       └── utils/
+└── package.json         Commands for running the project
 ```
 
-## Quick Start
+## Before you start
 
-### 1. Prerequisites
-- Node.js v18+
-- MySQL 8 running locally (default port 3306)
+Install Node.js and MySQL 8. Start the MySQL server before setting up the database.
 
-### Environment
-Copy `backend/.env.example` to `backend/.env` before starting the API. Set your MySQL credentials there, and keep the file private.
+Copy `backend/.env.example` to `backend/.env`. Open the new file and enter the MySQL username and password for your computer. Keep `.env` private because it contains settings used by the API.
+
+The main settings look like this:
 
 ```env
 PORT=5000
 MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
 MYSQL_USER=root
-MYSQL_PASSWORD=
+MYSQL_PASSWORD=your_mysql_password
 MYSQL_DATABASE=flacio
 JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRE=30d
 CLIENT_URL=http://localhost:5173
 ```
 
-### 2. Install Dependencies
-```bash
-# Backend
-cd backend
-npm install
+## Install and prepare the database
 
-# Frontend  
-cd ../frontend
-npm install
-```
+Run these commands from the project folder:
 
-### 3. Set up and seed the MySQL database
 ```bash
-cd backend
+npm run install:all
 npm run db:setup
 npm run seed
 ```
-The setup command creates the database, tables, and stored procedures. The seed command adds sample data without clearing existing records. It creates:
-- **Admin**: `admin@flacio.com` / `admin123`
-- **User**: `user@flacio.com` / `user1234`
-- 15 sample products (plants, pots, care accessories)
-- Product categories derived from the sample products
 
-### 4. Start Development Servers
+`db:setup` creates the Flacio database tables and stored procedures. `seed` adds sample products, categories, and development accounts. It keeps existing records, so run it once when preparing a fresh database.
 
-**Terminal 1 — Backend (port 5000):**
+The sample accounts are:
+
+- Admin: `admin@flacio.com` with password `admin123`
+- Customer: `user@flacio.com` with password `user1234`
+
+These are development credentials. Change them before using the site outside your local environment. You can set custom seed passwords with `SEED_ADMIN_PASSWORD` and `SEED_USER_PASSWORD` in `backend/.env`.
+
+## Run the site
+
+Open two terminals in the project folder.
+
+In the first terminal, start the API:
+
 ```bash
 cd backend
 npm run dev
 ```
 
-**Terminal 2 — Frontend (port 5173):**
+In the second terminal, start the storefront:
+
 ```bash
 cd frontend
 npm run dev
 ```
 
-Then open: **http://localhost:5173**
+Open [http://localhost:5173](http://localhost:5173) in your browser. The API runs at port 5000, and the frontend sends API requests to it through Vite.
 
-## API Endpoints
+## Demo payment
 
-| Method | Endpoint | Access |
-|--------|----------|--------|
-| POST | `/api/auth/register` | Public |
-| POST | `/api/auth/login` | Public |
-| GET | `/api/auth/profile` | Protected |
-| PUT | `/api/auth/profile` | Protected |
-| GET | `/api/products` | Public |
-| GET | `/api/products/:id` | Public |
-| POST | `/api/products` | Admin |
-| PUT | `/api/products/:id` | Admin |
-| DELETE | `/api/products/:id` | Admin |
-| GET | `/api/cart` | Protected |
-| POST | `/api/cart` | Protected |
-| PUT | `/api/cart/:productId` | Protected |
-| DELETE | `/api/cart/:productId` | Protected |
-| GET | `/api/wishlist` | Protected |
-| POST | `/api/wishlist/:productId` | Protected |
-| GET | `/api/categories` | Public |
-| POST / PUT / DELETE | `/api/categories/:id` | Admin |
-| POST | `/api/newsletter` | Public |
-| POST | `/api/orders` | Protected; checks live stock and server prices |
-| GET | `/api/orders/mine` | Protected |
+At checkout, choose **Demo online payment** to open the payment simulator. Select UPI, Cards, Netbanking, Wallet, or Pay Later. A successful demo creates a paid order in MySQL. A failed demo leaves the cart unchanged. No payment provider account or payment keys are needed.
 
-## Pages
+## Main pages
 
-| Route | Page |
-|-------|------|
-| `/` | Home (Hero slider, Categories, Featured Products) |
-| `/shop` | Shop (Filters sidebar, Product grid, Pagination) |
-| `/product/:id` | Product Detail (Gallery, Add to Cart, Related) |
-| `/cart` | Cart Page |
-| `/wishlist` | Wishlist (guest and signed-in accounts) |
-| `/checkout` | Delivery details and order placement |
-| `/checkout/success/:id` | Order confirmation |
-| `/login` | Login |
-| `/register` | Register |
-| `/profile` | User Profile (Protected) |
-| `/pages/:slug` | Store information and support pages |
-| `/admin` | Admin Dashboard (Admin only, products, categories, banners and orders) |
+- `/` — Store home page
+- `/shop` — Product browsing and filters
+- `/product/:id` — Product details
+- `/cart` and `/wishlist` — Saved and selected products
+- `/checkout` — Delivery details and payment options
+- `/profile` — Customer account and orders
+- `/admin` — Product, category, banner, and order management
+
+## API overview
+
+The API is available under `/api`. Main routes include:
+
+- `/api/auth` for registration, sign-in, and profile
+- `/api/products` and `/api/categories` for the catalog
+- `/api/cart` and `/api/wishlist` for customer selections
+- `/api/orders` for order placement and order history
+- `/api/banners` and `/api/newsletter` for storefront content
+- `/api/health` to check whether the API is running

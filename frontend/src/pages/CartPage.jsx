@@ -4,7 +4,6 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { formatPrice } from '../utils/helpers';
 import { getProductImages } from '../utils/referenceImages';
-import toast from 'react-hot-toast';
 
 export default function CartPage() {
   const { items, updateQuantity, removeFromCart, clearCart, cartTotal } = useCart();
@@ -131,7 +130,7 @@ export default function CartPage() {
             <Link to="/shop" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: '#224229', textDecoration: 'none', fontWeight: 500 }}>
               <ArrowLeft size={16} /> Continue Shopping
             </Link>
-            <button onClick={() => { clearCart(); toast.success('Cart cleared'); }}
+            <button onClick={clearCart}
               style={{ fontSize: '13px', color: '#6b7280', background: 'none', border: '1px solid #d1d5db', padding: '8px 16px', cursor: 'pointer' }}>
               Clear Cart
             </button>

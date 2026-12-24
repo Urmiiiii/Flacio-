@@ -29,13 +29,16 @@ function splitSqlScript(contents) {
 async function setupDatabase() {
   const database = process.env.MYSQL_DATABASE || 'flacio';
   if (!/^[a-zA-Z0-9_]+$/.test(database)) throw new Error('MYSQL_DATABASE can contain only letters, numbers, and underscores');
+  const host = process.env.MYSQL_HOST || '127.0.0.1';
+  const isLoopbackDatabase = ['localhost', '127.0.0.1', '::1'].includes(host);
 
   const connection = await mysql.createConnection({
-    host: process.env.MYSQL_HOST || '127.0.0.1',
+    host,
     port: Number(process.env.MYSQL_PORT || 3306),
     user: process.env.MYSQL_USER || 'root',
     password: process.env.MYSQL_PASSWORD || '',
     multipleStatements: false,
+    allowPublicKeyRetrieval: isLoopbackDatabase,
   });
 
   try {
@@ -43,7 +46,14 @@ async function setupDatabase() {
     await connection.query(`USE \`${database}\``);
     const sql = fs.readFileSync(path.join(__dirname, '..', 'sql', 'schema.sql'), 'utf8');
     const statements = splitSqlScript(sql);
-    for (const statement of statements) await connection.query(statement);
+    for (const [index, statement] of statements.entries()) {
+      try {
+        await connection.query(statement);
+      } catch (error) {
+        const preview = statement.replace(/\s+/g, ' ').slice(0, 180);
+        throw new Error(`Schema statement ${index + 1} failed (${preview}): ${error.message}`);
+      }
+    }
     console.log(`MySQL schema and stored procedures are ready in database "${database}".`);
   } finally {
     await connection.end();
